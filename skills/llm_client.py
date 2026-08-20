@@ -1,0 +1,116 @@
+"""LLM skill: single entry point every agent calls into for Claude API access.
+
+Mock-first: while ANTHROPIC_API_KEY / USE_MOCK_LLM keep us in mock mode,
+call_claude_api() returns realistic canned responses in the exact shape the
+real API call will return, so swapping to live is a one-line change
+(config.USE_MOCK_LLM=false) rather than a rewrite anywhere else.
+"""
+import json
+
+import config
+
+
+class LLMClient:
+    def __init__(self, use_mock=None):
+        self.use_mock = config.USE_MOCK_LLM if use_mock is None else use_mock
+
+    def call_claude_api(self, system_prompt, user_prompt, response_format="text", max_tokens=1024):
+        """response_format is one of: "triage_json", "draft_text", "meeting_json",
+        "thread_match_json", "block_json", "text".
+
+        It only affects the *mock* branch (which canned shape to return).
+        The real branch ignores it and just returns the model's text output;
+        each agent's system prompt is responsible for asking Claude to
+        produce output in the right shape.
+        """
+        if self.use_mock:
+            return self._mock_response(response_format)
+
+        # TODO(real-api): this is the only place a real Claude API call
+        # happens. Requires ANTHROPIC_API_KEY set and USE_MOCK_LLM=false.
+        return self._real_call(system_prompt, user_prompt, max_tokens)
+
+    def _real_call(self, system_prompt, user_prompt, max_tokens):
+        import anthropic  # imported lazily so mock mode has no hard dependency
+
+        client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
+        response = client.messages.create(
+            model=config.CLAUDE_MODEL,
+            max_tokens=max_tokens,
+            system=system_prompt,
+            messages=[{"role": "user", "content": user_prompt}],
+        )
+        # Responses can contain mixed blocks (e.g. a leading ThinkingBlock
+        # with no `.text`, followed by TextBlocks). Collect text from every
+        # block that actually carries it instead of assuming index 0 is text.
+        text_parts = []
+        for block in response.content:
+            text = getattr(block, "text", None)
+            if text:
+                text_parts.append(text)
+        return "".join(text_parts)
+
+    def _mock_response(self, response_format):
+        if response_format == "triage_json":
+            return json.dumps(
+                {
+                    "needs_reply": True,
+                    "category": "actionable_request",
+                    "reasoning": "[MOCK] Sender appears to ask a direct question requiring a response.",
+                    "confidence": 0.8,
+                }
+            )
+        if response_format == "meeting_json":
+            return json.dumps(
+                {
+                    "is_meeting_request": True,
+                    "ambiguous": False,
+                    "proposed_date": "2026-07-20",
+                    "proposed_time": "15:00",
+                    "duration_minutes": 30,
+                    "attendees": ["[MOCK] sender@example.com"],
+                    "confidence": 0.8,
+                    "reasoning": "[MOCK] Email appears to propose a specific meeting time.",
+                }
+            )
+        if response_format == "thread_match_json":
+            # Static canned id -- tests that want the "confident match" path
+            # use a candidate email with id "mock-match-1" to exercise it;
+            # any other candidate set falls through to matched_email_id=None
+            # once ThreadMatchAgent filters against the real candidate ids.
+            return json.dumps(
+                {
+                    "matched_email_id": "mock-match-1",
+                    "is_ambiguous": False,
+                    "candidate_email_ids": ["mock-match-1"],
+                    "confidence": 0.8,
+                    "reasoning": "[MOCK] This candidate most closely matches the instruction.",
+                }
+            )
+        if response_format == "block_json":
+            # Deliberately a date/time that doesn't collide with
+            # tests/fixtures/sample_calendar_events.json's "Design Review"
+            # (2026-07-20 15:00), so the --mock --block CLI demo shows the
+            # successful create path by default.
+            return json.dumps(
+                {
+                    "is_valid_block_request": True,
+                    "ambiguous": False,
+                    "proposed_date": "2026-08-03",
+                    "proposed_time": "10:00",
+                    "duration_minutes": 60,
+                    "title": "Deep work block",
+                    "confidence": 0.8,
+                    "reasoning": "[MOCK] Instruction describes a specific date/time to hold.",
+                }
+            )
+        if response_format == "draft_text":
+            return (
+                "Hi,\n\n"
+                "[MOCK DRAFT] Thanks for your email — this is a placeholder reply "
+                "generated by the mock LLM client while the real Claude API key "
+                "is not yet wired in.\n\n"
+                "Best,\n"
+                f"{config.USER_EMAIL}"
+            )
+        return "[MOCK] response"

@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/*.jsonl
+.venv/
+run.sh
+Makefile
+
+.claude/settings.local.json

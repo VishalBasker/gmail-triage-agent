@@ -1,0 +1,68 @@
+[
+  {
+    "id": "msg-001",
+    "thread_id": "thread-001",
+    "from": "priya.k@vendorco.com",
+    "to": ["sri.vishal.br@gmail.com"],
+    "cc": [],
+    "subject": "Question about invoice #4521",
+    "body": "Hi Vishal,\n\nCould you confirm the billing address for invoice #4521? We want to send the corrected copy before month end.\n\nThanks,\nPriya",
+    "date": "2026-07-14T08:15:00Z",
+    "labels": ["INBOX", "UNREAD"]
+  },
+  {
+    "id": "msg-002",
+    "thread_id": "thread-002",
+    "from": "no-reply@newsletter.techdigest.com",
+    "to": ["sri.vishal.br@gmail.com"],
+    "cc": [],
+    "subject": "This Week in Tech: 5 stories you missed",
+    "body": "Your weekly roundup is here. Top story: new chip architecture announced...",
+    "date": "2026-07-14T06:00:00Z",
+    "labels": ["INBOX", "CATEGORY_PROMOTIONS"]
+  },
+  {
+    "id": "msg-003",
+    "thread_id": "thread-003",
+    "from": "calendar-notification@google.com",
+    "to": ["sri.vishal.br@gmail.com"],
+    "cc": [],
+    "subject": "Invitation: Design Review @ Thu Jul 16 3pm",
+    "body": "You have been invited to Design Review. Please RSVP.",
+    "date": "2026-07-14T09:00:00Z",
+    "labels": ["INBOX"]
+  },
+  {
+    "id": "msg-004",
+    "thread_id": "thread-004",
+    "from": "manager@company.com",
+    "to": ["team-list@company.com"],
+    "cc": ["sri.vishal.br@gmail.com"],
+    "subject": "FYI: Q3 roadmap doc shared",
+    "body": "Sharing the Q3 roadmap doc for visibility. No action needed from anyone right now.",
+    "date": "2026-07-14T07:30:00Z",
+    "labels": ["INBOX"]
+  },
+  {
+    "id": "msg-005",
+    "thread_id": "thread-005",
+    "from": "billing@cloudhost.com",
+    "to": ["sri.vishal.br@gmail.com"],
+    "cc": [],
+    "subject": "Your invoice is ready",
+    "body": "This is an automated notification. Your invoice for July is now available in your account.",
+    "date": "2026-07-14T05:00:00Z",
+    "labels": ["INBOX"]
+  },
+  {
+    "id": "msg-006",
+    "thread_id": "thread-006",
+    "from": "sibi@vendorco.com",
+    "to": ["sri.vishal.br@gmail.com"],
+    "cc": [],
+    "subject": "Quick sync?",
+    "body": "Hi Vishal,\n\nCan we meet Monday July 20th at 3pm to go over the QA plan? Should only take 30 minutes.\n\nThanks,\nSibi",
+    "date": "2026-07-14T10:00:00Z",
+    "labels": ["INBOX", "UNREAD"]
+  }
+]
